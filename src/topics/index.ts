@@ -184,7 +184,7 @@ export interface TopicScreenResult {
 }
 
 export function screenCustomTopic(text: string): TopicScreenResult {
-  const normalized = text.trim().toLowerCase();
+  const normalized = text.trim().toLowerCase().replace(/\s+/g, ' ');
   if (!normalized) {
     return { flagged: false, matched: [] };
   }

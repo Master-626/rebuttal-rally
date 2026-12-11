@@ -103,6 +103,23 @@ describe('topic safety & custom topic screening', () => {
     const safeTopic = screenCustomTopic('Should cereal go before milk?');
     expect(safeTopic.flagged).toBe(false);
   });
+
+  it.each(['prime  minister', 'PRIME\tMINISTER', 'prime\nminister'])(
+    'matches multiword keywords across whitespace in %j',
+    (phrase) => {
+      expect(screenCustomTopic(`Should the ${phrase} speak first?`)).toEqual({
+        flagged: true,
+        matched: ['prime minister'],
+      });
+    },
+  );
+
+  it('keeps word boundaries around English keywords', () => {
+    expect(screenCustomTopic('Should we rewind the clock or warm up the soup?')).toEqual({
+      flagged: false,
+      matched: [],
+    });
+  });
 });
 
 describe('i18n completeness', () => {
