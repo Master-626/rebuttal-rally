@@ -272,7 +272,7 @@ class RebuttalRallyApp {
 
     const topic = this.useCustomTopic
       ? createCustomTopic(
-          this.customTopicText ||
+          this.customTopicText.trim() ||
             (this.settings.debateLang === 'zh-Hans'
               ? '猫和狗谁更擅长职场摸鱼？'
               : 'Are cats or dogs better at pretending to work?'),
@@ -866,6 +866,7 @@ class RebuttalRallyApp {
           {
             type: 'button',
             className: `topic-pill ${isSelected ? 'active' : ''}`,
+            'aria-pressed': String(isSelected),
             onClick: () => {
               this.useCustomTopic = false;
               this.selectedTopicId = topic.id;
@@ -876,18 +877,37 @@ class RebuttalRallyApp {
         ),
       );
     }
-    topicGrid.appendChild(
+    topicGrid.append(
       el(
         'button',
         {
           type: 'button',
           className: `topic-pill ${this.useCustomTopic ? 'active' : ''}`,
+          'aria-pressed': String(this.useCustomTopic),
           onClick: () => {
             this.useCustomTopic = true;
             this.render();
           },
         },
         `+ ${t(lang, 'setup.customTopicToggle')}`,
+      ),
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'topic-pill',
+          onClick: () => {
+            const candidates = this.useCustomTopic
+              ? BUILTIN_TOPICS
+              : BUILTIN_TOPICS.filter((topic) => topic.id !== this.selectedTopicId);
+            const topic = candidates[Math.floor(Math.random() * candidates.length)]!;
+            this.useCustomTopic = false;
+            this.selectedTopicId = topic.id;
+            this.render();
+            this.root.querySelector<HTMLButtonElement>('.topic-grid [aria-pressed="true"]')?.focus();
+          },
+        },
+        t(lang, 'setup.randomTopic'),
       ),
     );
     topicGroup.appendChild(topicGrid);
